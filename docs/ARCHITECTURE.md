@@ -99,6 +99,15 @@ Sadece fark kadar hareket yazılır; tekrar çalıştırma mükerrer üretmez.
 - Site koordinatı `Site.Latitude/Longitude`; yoksa Open-Meteo geocoding (il/ilçe).
 - Endpoint: `GET /api/v1/integrations/dashboard-pulse?force=true` (dashboard.view izni).
 
+## 4.2 Çoklu Site Markası
+
+- `SiteBranding`: 1-1 site; renkler, metinler, logo/kapak yolu ve içerik tipleri.
+- Public API (`AllowAnonymous`): `GET /api/v1/public/site-branding?code=&host=`, `GET /api/v1/public/sites`, görsel stream uçları.
+- Site çözümleme sırası: `code` → alt alan adı (`Host`) → ilk aktif site.
+- Admin API (`settings.manage`): marka CRUD + görsel yükleme (5 MB, png/jpg/webp/svg).
+- `User` e-posta/kullanıcı adı benzersizliği `(SiteId, Email)` ve `(SiteId, UserName)` olarak site bazına indirildi; login `siteCode` ile filtrelenir.
+- Frontend `ThemeProvider` public markayı çeker, Ant Design token'larını ve sidebar kimliğini dinamik uygular.
+
 ## 5. Hata Standardı
 
 ```json

@@ -144,8 +144,8 @@ public class SettingsService : ISettingsService
         if (r.Password.Length < 6) throw new AppException("Parola en az 6 karakter olmalıdır.");
         var siteId = Scope.SiteId(null, _user);
         var email = r.Email.Trim().ToLowerInvariant();
-        if (await _db.Users.IgnoreQueryFilters().AnyAsync(u => u.Email.ToLower() == email, ct))
-            throw AppException.Conflict("Bu e-posta zaten kullanılıyor.");
+        if (await _db.Users.IgnoreQueryFilters().AnyAsync(u => u.SiteId == siteId && u.Email.ToLower() == email, ct))
+            throw AppException.Conflict("Bu e-posta bu sitede zaten kullanılıyor.");
 
         var user = new User
         {

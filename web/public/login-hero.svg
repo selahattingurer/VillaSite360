@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#032f2c"/>
+      <stop offset="55%" stop-color="#0b4a45"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="house" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.35"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#ffffff" opacity="0.14"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#dots)"/>
+  <circle cx="1380" cy="120" r="360" fill="url(#glow)" opacity="0.5"/>
+  <circle cx="120" cy="920" r="420" fill="#0ea5e9" opacity="0.08"/>
+
+  <!-- yollar -->
+  <path d="M-120 760 L1720 430" stroke="#ffffff" stroke-opacity="0.05" stroke-width="90"/>
+  <path d="M-120 260 L1720 880" stroke="#ffffff" stroke-opacity="0.04" stroke-width="60"/>
+  <path d="M-120 760 L1720 430" stroke="#5eead4" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="24 18"/>
+
+  <!-- A blok: 7'li sıra evler -->
+  <g transform="translate(150 300)">
+    <g fill="url(#house)" stroke="#ffffff" stroke-opacity="0.18">
+      <rect x="0" y="42" width="62" height="86" rx="3"/>
+      <rect x="64" y="42" width="62" height="86" rx="3"/>
+      <rect x="128" y="42" width="62" height="86" rx="3"/>
+      <rect x="192" y="42" width="62" height="86" rx="3"/>
+      <rect x="256" y="42" width="62" height="86" rx="3"/>
+      <rect x="320" y="42" width="62" height="86" rx="3"/>
+      <rect x="384" y="42" width="62" height="86" rx="3"/>
+    </g>
+    <path d="M-4 44 L31 8 L66 44 Z M60 44 L95 8 L130 44 Z M124 44 L159 8 L194 44 Z M188 44 L223 8 L258 44 Z M252 44 L287 8 L322 44 Z M316 44 L351 8 L386 44 Z M380 44 L415 8 L450 44 Z"
+          fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.2"/>
+    <g fill="#5eead4" fill-opacity="0.35">
+      <rect x="16" y="66" width="12" height="10" rx="1"/>
+      <rect x="80" y="66" width="12" height="10" rx="1"/>
+      <rect x="144" y="66" width="12" height="10" rx="1"/>
+      <rect x="208" y="66" width="12" height="10" rx="1"/>
+      <rect x="272" y="66" width="12" height="10" rx="1"/>
+      <rect x="336" y="66" width="12" height="10" rx="1"/>
+      <rect x="400" y="66" width="12" height="10" rx="1"/>
+    </g>
+  </g>
+
+  <!-- B blok -->
+  <g transform="translate(760 210)">
+    <g fill="url(#house)" stroke="#ffffff" stroke-opacity="0.16">
+      <rect x="0" y="42" width="62" height="86" rx="3"/>
+      <rect x="64" y="42" width="62" height="86" rx="3"/>
+      <rect x="128" y="42" width="62" height="86" rx="3"/>
+      <rect x="192" y="42" width="62" height="86" rx="3"/>
+      <rect x="256" y="42" width="62" height="86" rx="3"/>
+      <rect x="320" y="42" width="62" height="86" rx="3"/>
+      <rect x="384" y="42" width="62" height="86" rx="3"/>
+    </g>
+    <path d="M-4 44 L31 8 L66 44 Z M60 44 L95 8 L130 44 Z M124 44 L159 8 L194 44 Z M188 44 L223 8 L258 44 Z M252 44 L287 8 L322 44 Z M316 44 L351 8 L386 44 Z M380 44 L415 8 L450 44 Z"
+          fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.18"/>
+  </g>
+
+  <!-- C blok -->
+  <g transform="translate(430 560)">
+    <g fill="url(#house)" stroke="#ffffff" stroke-opacity="0.16">
+      <rect x="0" y="42" width="62" height="86" rx="3"/>
+      <rect x="64" y="42" width="62" height="86" rx="3"/>
+      <rect x="128" y="42" width="62" height="86" rx="3"/>
+      <rect x="192" y="42" width="62" height="86" rx="3"/>
+      <rect x="256" y="42" width="62" height="86" rx="3"/>
+      <rect x="320" y="42" width="62" height="86" rx="3"/>
+      <rect x="384" y="42" width="62" height="86" rx="3"/>
+    </g>
+    <path d="M-4 44 L31 8 L66 44 Z M60 44 L95 8 L130 44 Z M124 44 L159 8 L194 44 Z M188 44 L223 8 L258 44 Z M252 44 L287 8 L322 44 Z M316 44 L351 8 L386 44 Z M380 44 L415 8 L450 44 Z"
+          fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.18"/>
+  </g>
+
+  <!-- havuz -->
+  <rect x="990" y="690" width="300" height="150" rx="34" fill="url(#pool)" stroke="#a5f3fc" stroke-opacity="0.5" stroke-width="3"/>
+  <path d="M1010 750 Q1080 730 1150 750 T1280 750" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" fill="none"/>
+  <path d="M1010 785 Q1080 765 1150 785 T1280 785" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2" fill="none"/>
+
+  <!-- ağaçlar -->
+  <g fill="#5eead4" opacity="0.22">
+    <circle cx="700" cy="430" r="26"/>
+    <circle cx="742" cy="460" r="18"/>
+    <circle cx="650" cy="500" r="16"/>
+    <circle cx="940" cy="340" r="22"/>
+    <circle cx="1400" cy="560" r="30"/>
+    <circle cx="1470" cy="620" r="18"/>
+    <circle cx="250" cy="740" r="24"/>
+    <circle cx="330" cy="780" r="16"/>
+    <circle cx="1200" cy="930" r="20"/>
+    <circle cx="140" cy="180" r="18"/>
+  </g>
+
+  <!-- ışık çizgileri -->
+  <path d="M0 980 L1600 620" stroke="#ffffff" stroke-opacity="0.05" stroke-width="2"/>
+  <path d="M0 940 L1600 580" stroke="#ffffff" stroke-opacity="0.04" stroke-width="2"/>
+</svg>

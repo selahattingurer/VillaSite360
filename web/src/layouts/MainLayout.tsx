@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { settingsApi } from '../services/api';
 import { getErrorMessage } from '../services/apiClient';
+import { useBranding } from '../app/ThemeProvider';
 
 const { Sider, Header, Content } = Layout;
 const { Text } = Typography;
@@ -72,6 +73,8 @@ export default function MainLayout() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [passwordForm] = Form.useForm();
   const { user, hasPermission, signOut } = useAuth();
+  const { branding } = useBranding();
+  const siteName = branding?.name ?? user?.siteName ?? 'VillaSite360';
   const navigate = useNavigate();
   const location = useLocation();
   const [messageApi, contextHolder] = message.useMessage();
@@ -111,7 +114,7 @@ export default function MainLayout() {
 
   const breadcrumbItems = useMemo(() => {
     const parts = location.pathname.split('/').filter(Boolean);
-    const items = [{ title: <HomeOutlined /> }, { title: 'VillaSite360' }];
+    const items = [{ title: <HomeOutlined /> }, { title: siteName }];
     parts.forEach((part, index) => {
       const label = breadcrumbMap[part] ?? (Number.isNaN(Number(part)) ? part : `#${part}`);
       items.push({ title: index === parts.length - 1 ? <Text strong>{label}</Text> : <span>{label}</span> });
@@ -148,10 +151,16 @@ export default function MainLayout() {
         style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'auto' }}
       >
         <div className="sidebar-brand">
-          <div className="brand-badge" style={{ width: 34, height: 34, fontSize: 12, borderRadius: 10 }}>V360</div>
+          {branding?.logoUrl ? (
+            <img src={branding.logoUrl} alt={siteName} className="sidebar-logo" />
+          ) : (
+            <div className="brand-badge" style={{ width: 34, height: 34, fontSize: 12, borderRadius: 10 }}>
+              {siteName.split(' ').map((part) => part[0]).slice(0, 2).join('') || 'V360'}
+            </div>
+          )}
           {!collapsed && (
-            <div>
-              <div style={{ lineHeight: 1.1 }}>VillaSite360</div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{siteName}</div>
               <div style={{ fontSize: 10, color: '#5eead4', fontWeight: 500 }}>SİTE YÖNETİM PLATFORMU</div>
             </div>
           )}
@@ -174,7 +183,9 @@ export default function MainLayout() {
               borderRadius: 12, padding: 12, color: '#99f6e4', fontSize: 11.5, lineHeight: 1.5,
             }}>
               <CalendarOutlined /> {new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' })}
-              <div style={{ color: '#5eead4', marginTop: 4 }}>251 villa · 1 site · çoklu siteye hazır</div>
+              <div style={{ color: '#5eead4', marginTop: 4 }}>
+                {branding?.villaCount ?? 251} villa · {branding?.blockCount ?? 3} blok · çoklu siteye hazır
+              </div>
             </div>
           </div>
         )}

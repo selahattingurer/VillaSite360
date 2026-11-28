@@ -83,7 +83,7 @@ public static class PermissionCatalog
             DashboardView, VillasRead, VillasWrite, OwnersRead, OwnersWrite, TenantsRead, TenantsWrite,
             AccountsRead, DuesRead, CollectionsRead, FinanceRead, EmployeesRead, EmployeesWrite,
             AssetsRead, AssetsWrite, TicketsRead, TicketsWrite, AnnouncementsRead, AnnouncementsWrite,
-            DocumentsRead, DocumentsWrite, ReportsView
+            DocumentsRead, DocumentsWrite, ReportsView, SettingsManage
         },
         ["Accounting"] = new[]
         {

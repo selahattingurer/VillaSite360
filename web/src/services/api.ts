@@ -12,7 +12,8 @@ const unwrap = <T>(promise: Promise<{ data: T }>) => promise.then((r) => r.data)
 const paged = <T>(promise: Promise<{ data: PagedResult<T> }>) => promise.then((r) => r.data);
 
 export const authApi = {
-  login: (email: string, password: string) => unwrap<LoginResponse>(api.post('/api/v1/auth/login', { email, password })),
+  login: (email: string, password: string, siteCode?: string) =>
+    unwrap<LoginResponse>(api.post('/api/v1/auth/login', { email, password, siteCode })),
   refresh: (refreshToken: string) => unwrap<LoginResponse>(api.post('/api/v1/auth/refresh', { refreshToken })),
   logout: (refreshToken: string) => api.post('/api/v1/auth/logout', { refreshToken }),
   me: () => unwrap<UserSession>(api.get('/api/v1/auth/me')),
@@ -181,6 +182,27 @@ export const documentApi = {
   })),
   download: (id: number) => api.get(`/api/v1/documents/${id}/download`, { responseType: 'blob' }).then((r) => r.data as Blob),
   remove: (id: number) => api.delete(`/api/v1/documents/${id}`),
+};
+
+export const publicApi = {
+  branding: (code?: string) =>
+    unwrap<import('../types').SiteBranding>(api.get('/api/v1/public/site-branding', { params: { code } })),
+  sites: () => unwrap<import('../types').PublicSiteSummary[]>(api.get('/api/v1/public/sites')),
+};
+
+export const brandingApi = {
+  get: () => unwrap<import('../types').SiteBranding>(api.get('/api/v1/settings/branding')),
+  update: (data: import('../types').UpdateSiteBrandingInput) =>
+    unwrap<import('../types').SiteBranding>(api.put('/api/v1/settings/branding', data)),
+  upload: (kind: 'logo' | 'hero', file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return unwrap<import('../types').SiteBranding>(api.post(`/api/v1/settings/branding/${kind}/upload`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }));
+  },
+  remove: (kind: 'logo' | 'hero') =>
+    unwrap<import('../types').SiteBranding>(api.delete(`/api/v1/settings/branding/${kind}`)),
 };
 
 export const integrationsApi = {

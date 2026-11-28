@@ -28,6 +28,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<EmergencyContact> EmergencyContacts => Set<EmergencyContact>();
     public DbSet<SitePlan> SitePlans => Set<SitePlan>();
+    public DbSet<SiteBranding> SiteBrandings => Set<SiteBranding>();
     public DbSet<SitePlanRow> SitePlanRows => Set<SitePlanRow>();
     public DbSet<SitePlanUnit> SitePlanUnits => Set<SitePlanUnit>();
     public DbSet<SitePlanObject> SitePlanObjects => Set<SitePlanObject>();
@@ -139,6 +140,17 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             e.HasOne(x => x.Villa).WithMany(x => x.Tenants).HasForeignKey(x => x.VillaId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Tenant).WithMany(x => x.Villas).HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.VillaId, x.IsActive });
+        });
+
+        modelBuilder.Entity<SiteBranding>(e =>
+        {
+            e.HasIndex(x => x.SiteId).IsUnique();
+            e.Property(x => x.PrimaryColor).HasMaxLength(20);
+            e.Property(x => x.AccentColor).HasMaxLength(20);
+            e.Property(x => x.Tagline).HasMaxLength(250);
+            e.Property(x => x.LoginTitle).HasMaxLength(300);
+            e.Property(x => x.LoginSubtitle).HasMaxLength(500);
+            e.HasOne(x => x.Site).WithMany().HasForeignKey(x => x.SiteId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<SitePlan>(e =>
@@ -271,8 +283,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
         modelBuilder.Entity<User>(e =>
         {
-            e.HasIndex(x => x.Email).IsUnique();
-            e.HasIndex(x => x.UserName).IsUnique();
+            e.HasIndex(x => new { x.SiteId, x.Email }).IsUnique();
+            e.HasIndex(x => new { x.SiteId, x.UserName }).IsUnique();
             e.HasOne(x => x.Site).WithMany().HasForeignKey(x => x.SiteId).OnDelete(DeleteBehavior.Restrict);
         });
         modelBuilder.Entity<Role>(e => e.HasIndex(x => x.RoleName).IsUnique());

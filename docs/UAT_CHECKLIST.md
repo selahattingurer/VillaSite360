@@ -25,6 +25,8 @@ Doküman §14.2'deki MVP senaryolarının bu sürümdeki karşılığı.
 | UAT-18 | Tesis paleti | Futbol/basketbol/tenis vb. sürükle-bırak veya tıkla eklenir; döndürme/boyutlandırma çalışır | ✅ | Tesis Paleti → karta tıkla veya haritaya sürükle |
 | UAT-19 | Dış veri panosu | TCMB kurları, 5 günlük hava, güncel haberler görünür; servis yoksa örnek veri + etiket | ✅ | Dashboard → Günün Nabzı → Yenile |
 | UAT-20 | Site konumu | Ayarlar'da enlem/boylam değişince hava durumu o konuma göre gelir | ✅ | Ayarlar → Site Bilgileri |
+| UAT-21 | Site bazlı giriş | MARMARA seçilince mavi tema ve Marmara metinleri; VS360 hesabı 401 | ✅ | Giriş → site seçici |
+| UAT-22 | Parametrik marka | Logo/kapak yükleme, renk ve metin değişimi anında giriş ekranına yansır | ✅ | Ayarlar → Marka / Giriş Ekranı |
 
 ## Ek kontroller
 

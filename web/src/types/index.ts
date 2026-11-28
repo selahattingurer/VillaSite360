@@ -25,6 +25,7 @@ export interface UserSession {
   email: string;
   siteId: number;
   siteName: string;
+  siteCode: string;
   villaId?: number | null;
   villaNo?: string | null;
   roles: string[];
@@ -753,4 +754,48 @@ export interface DashboardPulse {
   weather: WeatherSnapshot;
   news: NewsSnapshot;
   generatedAt: string;
+}
+
+export interface SiteBranding {
+  siteId: number;
+  code: string;
+  name: string;
+  city?: string | null;
+  district?: string | null;
+  primaryColor: string;
+  accentColor: string;
+  tagline?: string | null;
+  loginTitle?: string | null;
+  loginSubtitle?: string | null;
+  welcomeText?: string | null;
+  supportEmail?: string | null;
+  supportPhone?: string | null;
+  address?: string | null;
+  websiteUrl?: string | null;
+  logoUrl?: string | null;
+  heroUrl?: string | null;
+  villaCount: number;
+  blockCount: number;
+  updatedAt?: string | null;
+}
+
+export interface PublicSiteSummary {
+  code: string;
+  name: string;
+  city?: string | null;
+  district?: string | null;
+  logoUrl?: string | null;
+}
+
+export interface UpdateSiteBrandingInput {
+  primaryColor: string;
+  accentColor: string;
+  tagline?: string | null;
+  loginTitle?: string | null;
+  loginSubtitle?: string | null;
+  welcomeText?: string | null;
+  supportEmail?: string | null;
+  supportPhone?: string | null;
+  address?: string | null;
+  websiteUrl?: string | null;
 }

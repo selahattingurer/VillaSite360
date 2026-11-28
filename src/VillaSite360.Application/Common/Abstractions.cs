@@ -94,6 +94,7 @@ public interface IApplicationDbContext
     DbSet<Vehicle> Vehicles { get; }
     DbSet<EmergencyContact> EmergencyContacts { get; }
     DbSet<SitePlan> SitePlans { get; }
+    DbSet<SiteBranding> SiteBrandings { get; }
     DbSet<SitePlanRow> SitePlanRows { get; }
     DbSet<SitePlanUnit> SitePlanUnits { get; }
     DbSet<SitePlanObject> SitePlanObjects { get; }

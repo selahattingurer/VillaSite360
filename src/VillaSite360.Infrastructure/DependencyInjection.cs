@@ -6,6 +6,7 @@ using VillaSite360.Application.Common;
 using VillaSite360.Application.Features.Accounts;
 using VillaSite360.Application.Features.Assets;
 using VillaSite360.Application.Features.Auth;
+using VillaSite360.Application.Features.Branding;
 using VillaSite360.Application.Features.Collections;
 using VillaSite360.Application.Features.Communications;
 using VillaSite360.Application.Features.Dashboard;
@@ -47,6 +48,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ISiteBrandingService, SiteBrandingService>();
         services.AddScoped<IVillaService, VillaService>();
         services.AddScoped<IResidentService, ResidentService>();
         services.AddScoped<IAccountService, AccountService>();

@@ -13,8 +13,8 @@ export function useAuth() {
   const initialized = useAppSelector((state) => state.auth.initialized);
   const dispatch = useAppDispatch();
 
-  const login = useCallback(async (email: string, password: string) => {
-    const response = await authApi.login(email, password);
+  const login = useCallback(async (email: string, password: string, siteCode?: string) => {
+    const response = await authApi.login(email, password, siteCode);
     localStorage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
     localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
     dispatch(setUser(response.user));

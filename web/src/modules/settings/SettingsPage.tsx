@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Card, Col, Descriptions, Form, Input, InputNumber, Modal, Row, Select, Space, Switch, Table, Tabs, Tag, message,
+  Button, Card, Col, Descriptions, Form, Input, InputNumber, Modal, Row, Select, Space, Switch, Table, Tabs, Tag, Upload, message,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined, SettingOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons';
-import { settingsApi, villaApi } from '../../services/api';
+import {
+  BgColorsOutlined, DeleteOutlined, EditOutlined, PictureOutlined, PlusOutlined, ReloadOutlined, SettingOutlined,
+  TeamOutlined, UploadOutlined, UserOutlined,
+} from '@ant-design/icons';
+import { brandingApi, settingsApi, villaApi } from '../../services/api';
 import { getErrorMessage } from '../../services/apiClient';
 import { PageHeader } from '../../components/ui';
 import { dateTime, number } from '../../utils/format';
@@ -24,16 +27,78 @@ export default function SettingsPage() {
   const [blockForm] = Form.useForm();
   const [userForm] = Form.useForm();
   const [siteForm] = Form.useForm();
+  const [brandingForm] = Form.useForm();
 
   const { data: site, isLoading: siteLoading } = useQuery({ queryKey: ['settings-site'], queryFn: settingsApi.site });
   const { data: blocks, isLoading: blocksLoading, refetch: refetchBlocks } = useQuery({ queryKey: ['settings-blocks'], queryFn: settingsApi.blocks });
   const { data: users, isLoading: usersLoading, refetch: refetchUsers } = useQuery({ queryKey: ['settings-users'], queryFn: settingsApi.users });
   const { data: roles } = useQuery({ queryKey: ['settings-roles'], queryFn: settingsApi.roles });
   const { data: villas } = useQuery({ queryKey: ['villa-lookup-all'], queryFn: () => villaApi.lookup() });
+  const { data: branding } = useQuery({
+    queryKey: ['branding'],
+    queryFn: brandingApi.get,
+    enabled: hasPermission('settings.manage'),
+  });
 
   useEffect(() => {
     if (site) siteForm.setFieldsValue({ ...site });
   }, [site, siteForm]);
+
+  useEffect(() => {
+    if (branding) brandingForm.setFieldsValue({ ...branding });
+  }, [branding, brandingForm]);
+
+  const previewPrimary = String(Form.useWatch('primaryColor', brandingForm) ?? branding?.primaryColor ?? '#0f766e');
+  const previewAccent = String(Form.useWatch('accentColor', brandingForm) ?? branding?.accentColor ?? '#14b8a6');
+  const previewTagline = String(Form.useWatch('tagline', brandingForm) ?? branding?.tagline ?? '');
+  const previewTitle = String(Form.useWatch('loginTitle', brandingForm) ?? branding?.loginTitle ?? '');
+
+  const refreshPublicBranding = () => {
+    queryClient.invalidateQueries({ queryKey: ['branding'] });
+    queryClient.invalidateQueries({ queryKey: ['public-branding'] });
+    queryClient.invalidateQueries({ queryKey: ['public-sites'] });
+  };
+
+  const saveBranding = useMutation({
+    mutationFn: (values: Record<string, unknown>) => brandingApi.update({
+      primaryColor: String(values.primaryColor ?? '#0f766e'),
+      accentColor: String(values.accentColor ?? '#14b8a6'),
+      tagline: values.tagline ? String(values.tagline) : null,
+      loginTitle: values.loginTitle ? String(values.loginTitle) : null,
+      loginSubtitle: values.loginSubtitle ? String(values.loginSubtitle) : null,
+      welcomeText: values.welcomeText ? String(values.welcomeText) : null,
+      supportEmail: values.supportEmail ? String(values.supportEmail) : null,
+      supportPhone: values.supportPhone ? String(values.supportPhone) : null,
+      address: values.address ? String(values.address) : null,
+      websiteUrl: values.websiteUrl ? String(values.websiteUrl) : null,
+    }),
+    onSuccess: (data) => {
+      messageApi.success('Marka ayarları güncellendi. Giriş ekranına yansıtıldı.');
+      queryClient.setQueryData(['branding'], data);
+      refreshPublicBranding();
+    },
+    onError: (error) => messageApi.error(getErrorMessage(error)),
+  });
+
+  const uploadBrandingImage = useMutation({
+    mutationFn: ({ kind, file }: { kind: 'logo' | 'hero'; file: File }) => brandingApi.upload(kind, file),
+    onSuccess: (data, variables) => {
+      messageApi.success(variables.kind === 'logo' ? 'Logo yüklendi.' : 'Kapak görseli yüklendi.');
+      queryClient.setQueryData(['branding'], data);
+      refreshPublicBranding();
+    },
+    onError: (error) => messageApi.error(getErrorMessage(error)),
+  });
+
+  const deleteBrandingImage = useMutation({
+    mutationFn: (kind: 'logo' | 'hero') => brandingApi.remove(kind),
+    onSuccess: (data) => {
+      messageApi.success('Görsel kaldırıldı.');
+      queryClient.setQueryData(['branding'], data);
+      refreshPublicBranding();
+    },
+    onError: (error) => messageApi.error(getErrorMessage(error)),
+  });
 
   const saveSite = useMutation({
     mutationFn: (values: Record<string, unknown>) => settingsApi.updateSite(values),
@@ -41,6 +106,8 @@ export default function SettingsPage() {
       messageApi.success('Site bilgileri güncellendi.');
       queryClient.invalidateQueries({ queryKey: ['settings-site'] });
       queryClient.invalidateQueries({ queryKey: ['settings-blocks'] });
+      queryClient.invalidateQueries({ queryKey: ['public-branding'] });
+      queryClient.invalidateQueries({ queryKey: ['public-sites'] });
     },
     onError: (error) => messageApi.error(getErrorMessage(error)),
   });
@@ -201,6 +268,154 @@ export default function SettingsPage() {
               </div>
             ),
           },
+          ...(hasPermission('settings.manage') ? [{
+            key: 'branding',
+            label: 'Marka / Giriş Ekranı',
+            children: (
+              <div>
+                <Row gutter={[20, 20]}>
+                  <Col xs={24} lg={14}>
+                    <Form form={brandingForm} layout="vertical" onFinish={(values) => saveBranding.mutate(values)}>
+                      <Row gutter={12}>
+                        <Col span={12}>
+                          <Form.Item name="primaryColor" label="Ana Renk">
+                            <Input type="color" style={{ width: '100%', height: 38, padding: 3 }} />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item name="accentColor" label="Vurgu Rengi">
+                            <Input type="color" style={{ width: '100%', height: 38, padding: 3 }} />
+                          </Form.Item>
+                        </Col>
+                      </Row>
+                      <Form.Item name="tagline" label="Slogan">
+                        <Input maxLength={250} placeholder="Örn. From Vision to Delivery" />
+                      </Form.Item>
+                      <Form.Item name="loginTitle" label="Giriş Ekranı Başlığı">
+                        <Input maxLength={300} />
+                      </Form.Item>
+                      <Form.Item name="loginSubtitle" label="Giriş Açıklaması">
+                        <Input.TextArea rows={3} maxLength={500} />
+                      </Form.Item>
+                      <Form.Item name="welcomeText" label="Karşılama Metni">
+                        <Input maxLength={500} />
+                      </Form.Item>
+                      <Row gutter={12}>
+                        <Col span={12}><Form.Item name="supportEmail" label="Destek E-posta"><Input /></Form.Item></Col>
+                        <Col span={12}><Form.Item name="supportPhone" label="Destek Telefon"><Input /></Form.Item></Col>
+                      </Row>
+                      <Form.Item name="address" label="Adres"><Input.TextArea rows={2} /></Form.Item>
+                      <Form.Item name="websiteUrl" label="Web Sitesi"><Input placeholder="https://..." /></Form.Item>
+                      <Button type="primary" htmlType="submit" icon={<BgColorsOutlined />} loading={saveBranding.isPending}>
+                        Marka Ayarlarını Kaydet
+                      </Button>
+                    </Form>
+
+                    <Row gutter={[12, 12]} style={{ marginTop: 18 }}>
+                      <Col xs={24} md={12}>
+                        <Card size="small" title={<Space size={6}><PictureOutlined />Logo</Space>} styles={{ body: { padding: 14 } }}>
+                          <div className="branding-image-box">
+                            {branding?.logoUrl ? (
+                              <img src={branding.logoUrl} alt="Site logosu" className="branding-logo-preview" />
+                            ) : (
+                              <div style={{ fontSize: 12, color: '#94a3b8' }}>Logo yüklenmemiş</div>
+                            )}
+                          </div>
+                          <Space style={{ marginTop: 10 }} wrap>
+                            <Upload
+                              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                              showUploadList={false}
+                              beforeUpload={(file) => { uploadBrandingImage.mutate({ kind: 'logo', file }); return false; }}
+                            >
+                              <Button size="small" icon={<UploadOutlined />} loading={uploadBrandingImage.isPending}>
+                                Logo Yükle
+                              </Button>
+                            </Upload>
+                            <Button size="small" danger disabled={!branding?.logoUrl}
+                              onClick={() => deleteBrandingImage.mutate('logo')}>
+                              Kaldır
+                            </Button>
+                          </Space>
+                        </Card>
+                      </Col>
+                      <Col xs={24} md={12}>
+                        <Card size="small" title={<Space size={6}><PictureOutlined />Kapak Görseli</Space>} styles={{ body: { padding: 14 } }}>
+                          <div className="branding-image-box">
+                            <img src={branding?.heroUrl ?? '/login-hero.svg'} alt="Giriş kapak görseli" className="branding-hero-preview" />
+                          </div>
+                          <Space style={{ marginTop: 10 }} wrap>
+                            <Upload
+                              accept="image/png,image/jpeg,image/webp"
+                              showUploadList={false}
+                              beforeUpload={(file) => { uploadBrandingImage.mutate({ kind: 'hero', file }); return false; }}
+                            >
+                              <Button size="small" icon={<UploadOutlined />} loading={uploadBrandingImage.isPending}>
+                                Kapak Yükle
+                              </Button>
+                            </Upload>
+                            <Button size="small" danger disabled={!branding?.heroUrl}
+                              onClick={() => deleteBrandingImage.mutate('hero')}>
+                              Kaldır
+                            </Button>
+                          </Space>
+                        </Card>
+                      </Col>
+                    </Row>
+                  </Col>
+
+                  <Col xs={24} lg={10}>
+                    <div className="tiny-label" style={{ marginBottom: 8 }}>GİRİŞ EKRANI ÖNİZLEMESİ</div>
+                    <div
+                      className="branding-preview"
+                      style={{
+                        backgroundImage: `linear-gradient(135deg, ${previewPrimary}f2 0%, ${previewPrimary}d9 45%, ${previewAccent}b3 100%), url(${branding?.heroUrl ?? '/login-hero.svg'})`,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 22 }}>
+                        {branding?.logoUrl ? (
+                          <img src={branding.logoUrl} alt="Logo" className="branding-preview-logo" />
+                        ) : (
+                          <div className="branding-preview-badge">{(site?.name ?? 'VS').split(' ').map((p) => p[0]).slice(0, 2).join('')}</div>
+                        )}
+                        <div>
+                          <div style={{ fontWeight: 700 }}>{site?.name ?? branding?.name}</div>
+                          <div style={{ fontSize: 10, letterSpacing: '0.12em', color: 'rgba(255,255,255,0.85)' }}>
+                            {(previewTagline || 'Slogan').toUpperCase()}
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.25, maxWidth: 300 }}>
+                        {previewTitle || 'Giriş ekranı başlığı'}
+                      </div>
+                      <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.85)', marginTop: 8, maxWidth: 300 }}>
+                        {branding?.loginSubtitle ?? 'Giriş açıklaması burada görünür.'}
+                      </div>
+                      <div style={{ display: 'flex', gap: 22, marginTop: 24 }}>
+                        <div><b style={{ fontSize: 18 }}>{site?.villaCount ?? 0}</b><div style={{ fontSize: 9.5 }}>VİLLA</div></div>
+                        <div><b style={{ fontSize: 18 }}>{site?.blockCount ?? 0}</b><div style={{ fontSize: 9.5 }}>BLOK</div></div>
+                        <div><b style={{ fontSize: 18 }}>7/24</b><div style={{ fontSize: 9.5 }}>ERİŞİM</div></div>
+                      </div>
+                      <div style={{ marginTop: 22, background: 'rgba(255,255,255,0.95)', borderRadius: 12, padding: 12, color: '#0f172a', maxWidth: 260 }}>
+                        <div style={{ fontSize: 10.5, fontWeight: 700, color: '#64748b' }}>OTURUM AÇIN</div>
+                        <div style={{ height: 10, background: '#f1f5f5', borderRadius: 4, marginTop: 8 }} />
+                        <div style={{ height: 10, background: '#f1f5f5', borderRadius: 4, marginTop: 6 }} />
+                        <div style={{ height: 22, background: previewPrimary, borderRadius: 6, marginTop: 10 }} />
+                      </div>
+                    </div>
+
+                    <Card size="small" style={{ marginTop: 14, borderRadius: 12, background: '#f8fbfa' }}>
+                      <div style={{ fontSize: 12.5, color: '#47615e', lineHeight: 1.7 }}>
+                        <b>Parametrik marka:</b> Bu ayarlar yalnızca seçili siteyi etkiler. Her site kendi logosu,
+                        kapak görseli, rengi ve giriş metinleriyle yayınlanabilir. Giriş ekranındaki site seçicisi
+                        aktif siteleri listeler; alt alan adı (ör. <code>marmara.villasite360.com</code>) veya
+                        <code>?site=MARMARA</code> ile de doğrudan açılabilir.
+                      </div>
+                    </Card>
+                  </Col>
+                </Row>
+              </div>
+            ),
+          }] : []),
           {
             key: 'blocks', label: 'Bloklar',
             children: (

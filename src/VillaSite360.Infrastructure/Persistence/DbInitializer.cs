@@ -59,6 +59,44 @@ public static class DbInitializer
         db.Sites.Add(site);
         await db.SaveChangesAsync();
 
+        // İkinci demo site (çoklu site + farklı marka)
+        var site2 = new Site
+        {
+            Code = "MARMARA", Name = "Marmara Villaları", City = "Bursa", District = "Nilüfer",
+            Latitude = 40.2130, Longitude = 28.9720,
+            Address = "Marmara Villaları, Nilüfer / Bursa", Phone = "0224 000 45 45",
+            Email = "info@marmaravillalari.local", ManagerName = "Elif Demir", Status = SiteStatus.Active
+        };
+        db.Sites.Add(site2);
+        await db.SaveChangesAsync();
+
+        db.Blocks.AddRange(
+            new Block { SiteId = site2.SiteId, Name = "A Blok", Description = "Göl manzaralı villalar" },
+            new Block { SiteId = site2.SiteId, Name = "B Blok", Description = "Bahçe cepheli villalar" });
+
+        db.SiteBrandings.AddRange(
+            new SiteBranding
+            {
+                SiteId = site.SiteId, PrimaryColor = "#0f766e", AccentColor = "#2dd4bf",
+                Tagline = "From Vision to Delivery",
+                LoginTitle = "Site yönetiminin tüm süreçleri tek platformda",
+                LoginSubtitle = "Operasyon, finans ve iletişim süreçlerini birleştiren; malik, kiracı ve yönetim ekipleri için rol bazlı, denetlenebilir ve çoklu siteye hazır ERP deneyimi.",
+                WelcomeText = "Devam etmek için kurumsal hesabınızı kullanın.",
+                SupportEmail = "destek@villasite360.com", SupportPhone = "0850 000 36 36",
+                Address = "Park Evleri Mevkii No:1 Beykoz / İstanbul", WebsiteUrl = "https://villasite360.com"
+            },
+            new SiteBranding
+            {
+                SiteId = site2.SiteId, PrimaryColor = "#1d4ed8", AccentColor = "#38bdf8",
+                Tagline = "Marmara'da yeni bir yaşam",
+                LoginTitle = "Marmara Villaları sakin portalı",
+                LoginSubtitle = "Site sakinleri ve yönetim ekibi için ortak iletişim, borç takibi ve talep yönetimi.",
+                WelcomeText = "Marmara Villaları hesabınızla giriş yapın.",
+                SupportEmail = "destek@marmaravillalari.local", SupportPhone = "0224 000 45 45",
+                Address = "Marmara Villaları, Nilüfer / Bursa", WebsiteUrl = "https://marmaravillalari.local"
+            });
+        await db.SaveChangesAsync();
+
         var blockA = new Block { SiteId = site.SiteId, Name = "A Blok", Description = "Bahçe cepheli villalar" };
         var blockB = new Block { SiteId = site.SiteId, Name = "B Blok", Description = "Havuz cepheli villalar" };
         var blockC = new Block { SiteId = site.SiteId, Name = "C Blok", Description = "Orman manzaralı villalar" };
@@ -870,7 +908,8 @@ public static class DbInitializer
             new() { SiteId = site.SiteId, FullName = "Gökhan Bulut", Email = "muhasebe@villasite360.com", UserName = "muhasebe", PasswordHash = hasher.Hash("Muhasebe123!"), IsActive = true },
             new() { SiteId = site.SiteId, FullName = "Hakan Kurt", Email = "guvenlik@villasite360.com", UserName = "guvenlik", PasswordHash = hasher.Hash("Guvenlik123!"), IsActive = true },
             new() { SiteId = site.SiteId, FullName = portalOwner.FullName, Email = "malik@villasite360.com", UserName = "malik", PasswordHash = hasher.Hash("Malik123!"), IsActive = true, OwnerId = portalOwner.OwnerId, VillaId = villas[0].VillaId },
-            new() { SiteId = site.SiteId, FullName = portalTenant?.FullName ?? "Kiracı", Email = "kiraci@villasite360.com", UserName = "kiraci", PasswordHash = hasher.Hash("Kiraci123!"), IsActive = true, TenantId = portalTenant?.TenantId, VillaId = villaTenants[0].VillaId }
+            new() { SiteId = site.SiteId, FullName = portalTenant?.FullName ?? "Kiracı", Email = "kiraci@villasite360.com", UserName = "kiraci", PasswordHash = hasher.Hash("Kiraci123!"), IsActive = true, TenantId = portalTenant?.TenantId, VillaId = villaTenants[0].VillaId },
+            new() { SiteId = site2.SiteId, FullName = "Elif Demir", Email = "marmara@villasite360.com", UserName = "marmara", PasswordHash = hasher.Hash("Marmara123!"), IsActive = true }
         };
         db.Users.AddRange(users);
         await db.SaveChangesAsync();
@@ -883,7 +922,8 @@ public static class DbInitializer
             new() { UserId = users[3].UserId, RoleId = roleMap["Accounting"].RoleId },
             new() { UserId = users[4].UserId, RoleId = roleMap["Security"].RoleId },
             new() { UserId = users[5].UserId, RoleId = roleMap["Owner"].RoleId },
-            new() { UserId = users[6].UserId, RoleId = roleMap["Tenant"].RoleId }
+            new() { UserId = users[6].UserId, RoleId = roleMap["Tenant"].RoleId },
+            new() { UserId = users[7].UserId, RoleId = roleMap["SiteManager"].RoleId }
         };
         db.UserRoles.AddRange(userRoles);
 

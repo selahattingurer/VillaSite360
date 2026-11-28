@@ -4,11 +4,11 @@ using VillaSite360.Domain.Entities;
 
 namespace VillaSite360.Application.Features.Auth;
 
-public record LoginRequest(string Email, string Password);
+public record LoginRequest(string Email, string Password, string? SiteCode = null);
 public record RefreshRequest(string RefreshToken);
 
 public record UserSessionDto(
-    long UserId, string FullName, string Email, long SiteId, string SiteName,
+    long UserId, string FullName, string Email, long SiteId, string SiteName, string SiteCode,
     long? VillaId, string? VillaNo, IReadOnlyList<string> Roles, IReadOnlyList<string> Permissions);
 
 public record LoginResponse(
@@ -37,9 +37,26 @@ public class AuthService : IAuthService
     public async Task<LoginResponse> LoginAsync(LoginRequest request, string? ip, string? userAgent, CancellationToken ct = default)
     {
         var email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
-        var user = await _db.Users.IgnoreQueryFilters()
+        long? siteFilter = null;
+        if (!string.IsNullOrWhiteSpace(request.SiteCode))
+        {
+            var siteCode = request.SiteCode.Trim().ToLowerInvariant();
+            var site = await _db.Sites.IgnoreQueryFilters()
+                .FirstOrDefaultAsync(s => s.Code.ToLower() == siteCode && !s.IsDeleted && s.Status == Domain.Enums.SiteStatus.Active, ct);
+            if (site is null)
+            {
+                _db.LoginLogs.Add(new LoginLog { Email = email, IsSuccess = false, FailureReason = "Site bulunamadı", IpAddress = ip, UserAgent = userAgent });
+                await _db.SaveChangesAsync(ct);
+                throw new AppException("Site bulunamadı veya aktif değil.", 401);
+            }
+            siteFilter = site.SiteId;
+        }
+
+        var userQuery = _db.Users.IgnoreQueryFilters()
             .Include(u => u.Site)
-            .FirstOrDefaultAsync(u => u.Email.ToLower() == email || u.UserName.ToLower() == email, ct);
+            .Where(u => u.Email.ToLower() == email || u.UserName.ToLower() == email);
+        if (siteFilter.HasValue) userQuery = userQuery.Where(u => u.SiteId == siteFilter.Value);
+        var user = await userQuery.FirstOrDefaultAsync(ct);
 
         async Task LogAsync(bool ok, string? reason)
         {
@@ -171,8 +188,11 @@ public class AuthService : IAuthService
     private async Task<UserSessionDto> BuildSessionAsync(User user, CancellationToken ct)
     {
         var (roles, permissions) = await GetRolesAndPermissionsAsync(user.UserId, ct);
-        var siteName = user.Site?.Name ?? (await _db.Sites.Where(s => s.SiteId == user.SiteId).Select(s => s.Name).FirstOrDefaultAsync(ct)) ?? "";
+        var site = user.Site ?? await _db.Sites.FirstOrDefaultAsync(s => s.SiteId == user.SiteId, ct);
+        var siteName = site?.Name ?? "";
+        var siteCode = site?.Code ?? "";
         var villaNo = user.VillaId is null ? null : await _db.Villas.Where(v => v.VillaId == user.VillaId).Select(v => v.VillaNo).FirstOrDefaultAsync(ct);
-        return new UserSessionDto(user.UserId, user.FullName, user.Email, user.SiteId, siteName, user.VillaId, villaNo, roles, permissions);
+        return new UserSessionDto(user.UserId, user.FullName, user.Email, user.SiteId, siteName, siteCode,
+            user.VillaId, villaNo, roles, permissions);
     }
 }

@@ -12,6 +12,7 @@
 |---|---|
 | **Kimlik ve yetki** | JWT access token + rotasyonlu refresh token, BCrypt parola, 7 rol, izin (PermissionCode) bazlı API yetkilendirme, site/villa kapsam kontrolü, login log, hesap kilitleme |
 | **Site genel görünüm** | Kuş bakışı yerleşim planı: 7 şerli sıra evler, tıklanabilir evler (numara + malik + bakiye), numara/malik arama, sürükle-bırak sıra düzeni, şematik + uydu görünümü, villa numarası eşleştirme |
+| **Çoklu site / marka** | Site bazlı logo, kapak görseli, ana/vurgu rengi, slogan, giriş başlığı/açıklaması, destek bilgileri; girişte site seçici, `?site=CODE` ve alt alan adı desteği; e-posta site bazında benzersiz |
 | **Günün nabzı** | TCMB döviz kurları, Open-Meteo 5 günlük hava durumu (site koordinatına göre), RSS güncel haberler; bellek içi cache ve hata durumunda örnek veri |
 | **Site / villa** | Site, blok, villa, 251 villa seed, villa kartı + sekmeler (genel, malikler, kiracılar, cari ekstre, borçlar, araçlar), filtre/sayfalama/sıralama |
 | **Sakinler** | Malik ve kiracı kartları, hisse oranı (%100 kontrolü), tarih aralıklı sahiplik, kira dönemleri, araçlar, KVKK onay takibi |
@@ -72,6 +73,7 @@ scripts\reset-db.cmd      :: veritabanı + yüklenen dosyaları sıfırlar (yeni
 | Security | `guvenlik@villasite360.com` | `Guvenlik123!` | Talep/güvenlik |
 | Owner (portal) | `malik@villasite360.com` | `Malik123!` | A001 villası, sadece kendi verisi |
 | Tenant (portal) | `kiraci@villasite360.com` | `Kiraci123!` | Kiraladığı villa kapsamı |
+| SiteManager (MARMARA) | `marmara@villasite360.com` | `Marmara123!` | Marmara Villaları (Bursa) |
 
 > Portal kullanıcıları `/portal` adresine yönlenir; başka bir villanın ekstresini açmaya çalıştığında API **403** döner (UAT-09).
 
@@ -126,6 +128,8 @@ Kök: `/api/v1` · Kimlik: `Authorization: Bearer {token}` · Hatalar: RFC 9457 
 | Auth | `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/me` |
 | Dashboard | `GET /dashboard/summary` |
 | Villa | `GET/POST /villas`, `GET/PUT/DELETE /villas/{id}`, `/villas/{id}/accounts`, `/statement`, `/dues`, `/owners`, `/tenants`, `/villas/lookup`, `/villas/blocks` |
+| Public marka | `GET /public/sites`, `GET /public/site-branding?code=`, `GET /public/site-branding/{siteId}/logo|hero` |
+| Marka ayarları | `GET/PUT /settings/branding`, `POST /settings/branding/{kind}/upload`, `DELETE /settings/branding/{kind}` |
 | Entegrasyon | `GET /integrations/dashboard-pulse` (döviz + hava + haber, `force=true` ile cache atlanır) |
 | Site planı | `GET /site-map`, `POST/PUT/DELETE /site-map/rows`, `PUT /site-map/rows/{id}/position`, `POST /site-map/rows/{id}/swap`, `POST /site-map/units/{id}/assign`, `/unassign`, `POST /site-map/generate`, `POST/PUT/DELETE /site-map/objects`, `PUT /site-map/objects/{id}/position`, `PUT /site-map/plan` |
 | Sakinler | `GET/POST /owners`, `/owners/{id}`, `GET/POST /tenants`, `/tenants/{id}` |
@@ -161,6 +165,7 @@ Tam şema: **Swagger UI** (`/swagger`).
 - 8 aylık gelir-gider, bütçe, kasa/banka açılışları, bildirim şablonları
 - **38 bina / 251 yuva** parametrik yerleşim planı, 6 varsayılan ortak alan (havuz, market, sosyal tesis, çocuk parkı, otopark, güvenlik)
 - Site koordinatları (`41.1212, 29.0951`) — hava durumu bu konuma göre alınır
+- İkinci demo site **MARMARA** (Bursa) ve site bazlı marka kayıtları
 
 Seed idempotenttir: veritabanı doluysa tekrar oluşturmaz. Sıfırlamak için `scripts\reset-db.cmd`.
 
@@ -212,7 +217,35 @@ Dashboard üzerindeki **Günün Nabzı** alanı üç anahtarsız (API key gerekt
 
 > Not: TCMB/Open-Meteo/RSS servisleri ücretsizdir. İleride haber için API key gerektiren sağlayıcıya geçilirse anahtar `Integrations:News:ApiKey` gibi bir ortam değişkeninde tutulmalıdır.
 
-## 11. GitHub Deposu
+## 11. Çoklu Site ve Parametrik Marka
+
+Her site kendi kimliğiyle yayına alınabilir:
+
+| Alan | Açıklama |
+|---|---|
+| Logo | PNG/JPG/WEBP/SVG, maks. 5 MB |
+| Kapak görseli | Giriş ekranının sol paneli (maks. 5 MB) |
+| Ana / vurgu rengi | Ant Design tema token'ları ve sidebar menü seçimi |
+| Slogan, giriş başlığı/açıklaması, karşılama metni | Giriş ekranı metinleri |
+| Destek e-posta / telefon / adres / web | Giriş ekranı ve alt bilgi |
+
+### Site çözümleme
+1. `?site=MARMARA` sorgu parametresi
+2. Alt alan adı: `marmara.villasite360.com` (API `Host` başlığından çözer)
+3. `localStorage` (son seçilen site)
+4. Hiçbiri yoksa varsayılan aktif site
+
+Giriş ekranında birden fazla aktif site varsa **site seçici** görünür. Seçilen site kodu login isteğine gönderilir; kullanıcı yalnızca o sitede aranır. Yanlış sitede giriş denemesi `401` döner.
+
+### Ayarlar
+- **Ayarlar → Marka / Giriş Ekranı** (`settings.manage`): renkler, metinler, logo/kapak yükleme, canlı önizleme.
+- Yüklenen görseller yerel dosya deposunda tutulur; veritabanında metadata saklanır.
+- Kaydetme/yükleme sonrası tema ve giriş ekranı anında güncellenir (TanStack Query invalidation).
+- Demo siteler: **VS360** (yeşil) ve **MARMARA** (mavi).
+
+> Sonraki adım: SuperAdmin için site oluşturma sihirbazı ve site değiştirici (provisioning).
+
+## 12. GitHub Deposu
 
 Proje `https://github.com/selahattingurer/VillaSite360` için hazırlandı. Yerel repo oluşturuldu, `.gitignore` eklendi ve ilk commit atıldı.
 
@@ -224,15 +257,15 @@ git push -u origin main       # GitHub kimlik doğrulaması gerekir
 
 Kimlik doğrulama ve ayrıntılı adımlar: [`docs/GITHUB.md`](docs/GITHUB.md) (GitHub Desktop, PAT veya SSH).
 
-## 12. Bilinen Sınırlar / Sonraki Adımlar
+## 13. Bilinen Sınırlar / Sonraki Adımlar
 
 - Online ödeme, SMS/WhatsApp/e-posta gönderimi ve muhasebe fişi entegrasyonu kapsam dışı (altyapı ayrık).
 - Dosya depolama yerel; `IFileStorage` implementasyonu ile S3/Azure Blob'a geçilebilir.
-- Çoklu site: veri modeli ve filtreler hazır; site seçici ekran ve site provisioning akışı V1.2.
+- Çoklu site: marka, site seçici ve site bazlı giriş hazır; yeni site provisioning (SuperAdmin sihirbazı) ve site değiştirici sonraki sürümde.
 - Otomatik testler: bu sürümde curl tabanlı smoke + UAT senaryoları mevcut; xUnit/Playwright katmanları sonraki sprint.
 - EF migration yerine `EnsureCreated` kullanılıyor; üretim öncesi migration'a geçiş önerilir.
 - Dashboard sorguları 251 villa ölçeği için optimize; büyük veride read model/cache eklenmeli.
 
-## 13. Lisans
+## 14. Lisans
 
 Dahili proje / demo amaçlıdır.

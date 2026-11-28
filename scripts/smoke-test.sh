@@ -33,6 +33,9 @@ for path in \
   /api/v1/dashboard/summary \
   /api/v1/integrations/dashboard-pulse \
   /api/v1/site-map \
+  /api/v1/public/sites \
+  /api/v1/public/site-branding \
+  /api/v1/settings/branding \
   /api/v1/villas?page=1\&pageSize=5 \
   /api/v1/villas/1 \
   /api/v1/owners?page=1\&pageSize=5 \
