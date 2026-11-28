@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: .NET 10 kurulum
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Backend derleme
+        run: dotnet build VillaSite360.slnx -c Release
+
+      - name: Node 22 kurulum
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Frontend bağımlılıkları
+        working-directory: web
+        run: npm ci
+
+      - name: Frontend derleme
+        working-directory: web
+        run: npm run build
