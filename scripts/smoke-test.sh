@@ -31,6 +31,7 @@ check() {
 echo "==> GET kontrolleri"
 for path in \
   /api/v1/dashboard/summary \
+  /api/v1/integrations/dashboard-pulse \
   /api/v1/site-map \
   /api/v1/villas?page=1\&pageSize=5 \
   /api/v1/villas/1 \
