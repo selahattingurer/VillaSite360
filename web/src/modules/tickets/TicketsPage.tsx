@@ -6,7 +6,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
-  CheckCircleOutlined, ClockCircleOutlined, MessageOutlined, PlusOutlined, ReloadOutlined, StarOutlined,
+  CheckCircleOutlined, ClockCircleOutlined, CloseCircleOutlined, MessageOutlined, PlusOutlined, ReloadOutlined, StarOutlined,
   ToolOutlined, UserSwitchOutlined,
 } from '@ant-design/icons';
 import { ticketApi, hrApi, villaApi } from '../../services/api';
@@ -123,6 +123,7 @@ export default function TicketsPage() {
           { label: 'Atandı', value: stats?.assigned ?? 0, color: '#0891b2', icon: <UserSwitchOutlined /> },
           { label: 'İşlemde', value: stats?.inProgress ?? 0, color: '#f59e0b', icon: <ToolOutlined /> },
           { label: 'Tamamlandı', value: stats?.completed ?? 0, color: '#16a34a', icon: <CheckCircleOutlined /> },
+          { label: 'İptal', value: stats?.cancelled ?? 0, color: '#dc2626', icon: <CloseCircleOutlined /> },
           { label: 'Toplam', value: stats?.total ?? 0, color: '#6366f1', icon: <MessageOutlined /> },
         ].map((item) => (
           <Col xs={12} md={8} lg={4} flex="1" key={item.label}>

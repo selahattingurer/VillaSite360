@@ -23,7 +23,7 @@
 | **Finans** | Gelir, gider, kasa, banka, virman, kategoriler, hesaplanan bakiye, bütçe |
 | **Personel** | Personel kartı, departman/pozisyon, izin talebi/onayı, avans talebi/onayı, aylık bordro özeti |
 | **Demirbaş / bakım** | Demirbaş kartı, zimmet, periyodik bakım planı, geciken/yaklaşan bakım uyarıları, bakım geçmişi |
-| **Talep / arıza** | Talep açma, personel atama, durum akışı (Open → Assigned → InProgress → Completed/Cancelled), işlem geçmişi, memnuniyet puanı |
+| **Talep / arıza** | Talep açma, personel atama, durum akışı (Open → Assigned → InProgress → Completed/Cancelled), işlem geçmişi, memnuniyet puanı; dashboard'da tüm durumların adet bazlı özeti (İptal dahil) |
 | **Duyuru** | Hedef kitle (tüm site/blok/villa/malik/kiracı), sabitleme, yayın/geçerlilik tarihi, okundu takibi |
 | **Doküman** | Klasör + dosya yükleme/indirme, villa ilişkisi, 25 MB / tür doğrulaması, yerel depolama (S3/Azure'a taşınabilir arayüz) |
 | **Raporlar** | Borçlu villalar (Excel export), tahsilat raporu, gelir-gider, bütçe karşılaştırma, dashboard KPI + grafikler |
