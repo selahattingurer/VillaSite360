@@ -277,15 +277,17 @@ Giriş ekranında birden fazla aktif site varsa **site seçici** görünür. Se�
 
 ## 13. GitHub Deposu
 
-Proje `https://github.com/selahattingurer/VillaSite360` için hazırlandı. Yerel repo oluşturuldu, `.gitignore` eklendi ve ilk commit atıldı.
+Proje **https://github.com/selahattingurer/VillaSite360** deposuna bağlıdır. Yerel repo, `.gitignore` ve CI iş akışı hazırdır; `main` branch'i `githubRepo` remote'una push edilmiştir.
 
 ```bash
 cd C:\VillaSite360
-git remote -v                 # origin görünmeli
-git push -u origin main       # GitHub kimlik doğrulaması gerekir
+git remote -v                 # origin ve githubRepo aynı depoyu gösterir
+git push                      # upstream: githubRepo/main
 ```
 
-Kimlik doğrulama ve ayrıntılı adımlar: [`docs/GITHUB.md`](docs/GITHUB.md) (GitHub Desktop, PAT veya SSH).
+`origin` ve `githubRepo` aynı adresi gösterir. Yeni değişiklikler için `git add . && git commit -m "..." && git push` yeterlidir.
+
+Ayrıntılı kimlik doğrulama/SSH notları: [`docs/GITHUB.md`](docs/GITHUB.md).
 
 ## 14. Bilinen Sınırlar / Sonraki Adımlar
 

@@ -2,8 +2,20 @@
 
 Hedef depo: **https://github.com/selahattingurer/VillaSite360**
 
-> Bu proje yerel olarak `git init` ile hazırlandı, ilk commit atıldı ve `origin` remote'u eklendi.
-> Kalan tek adım GitHub kimlik doğrulaması ve `git push`.
+> Bu proje yerel olarak `git init` ile hazırlandı, `.gitignore` ve CI eklendi.
+> `main` branch'i **githubRepo** remote'u ile `https://github.com/selahattingurer/VillaSite360` deposuna push edildi.
+> `origin` ve `githubRepo` aynı adresi gösterir; günlük kullanımda `git push` yeterlidir.
+
+## 0) Mevcut durum
+
+```bash
+cd C:\VillaSite360
+git remote -v
+git status
+git push          # githubRepo/main'e gönderir
+```
+
+Aşağıdaki adımlar yeni bir makinede/clone'da kimlik doğrulama için saklanmıştır.
 
 ## 1) GitHub'da boş depo oluşturun
 
