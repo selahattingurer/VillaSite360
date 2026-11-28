@@ -536,12 +536,27 @@ export interface AppUser {
   villaNo?: string | null;
 }
 
+export interface PermissionInfo {
+  code: string;
+  name: string;
+  group: string;
+}
+
+export interface RoleMember {
+  userId: number;
+  fullName: string;
+  email: string;
+  isActive: boolean;
+}
+
 export interface RoleInfo {
   roleId: number;
   roleName: string;
   description?: string | null;
+  isSystem: boolean;
   userCount: number;
   permissions: string[];
+  users: RoleMember[];
 }
 
 export interface SiteInfo {
@@ -798,4 +813,11 @@ export interface UpdateSiteBrandingInput {
   supportPhone?: string | null;
   address?: string | null;
   websiteUrl?: string | null;
+}
+
+export interface GeoLookup {
+  latitude: number;
+  longitude: number;
+  name?: string | null;
+  displayName?: string | null;
 }

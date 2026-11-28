@@ -17,8 +17,11 @@ public record NewsSnapshotDto(IReadOnlyList<NewsItemDto> Items, DateTime Updated
 public record DashboardPulseDto(CurrencySnapshotDto Currency, WeatherSnapshotDto Weather,
     NewsSnapshotDto News, DateTime GeneratedAt);
 
+public record GeoLookupDto(double Latitude, double Longitude, string? Name, string? DisplayName);
+
 /// <summary>Dış servislerden (TCMB, Open-Meteo, RSS) günlük veri sağlar. Hata durumunda örnek veri döner.</summary>
 public interface IExternalDataService
 {
     Task<DashboardPulseDto> GetDashboardPulseAsync(long? siteId, bool force, CancellationToken ct = default);
+    Task<GeoLookupDto?> GeocodeQueryAsync(string query, CancellationToken ct = default);
 }

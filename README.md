@@ -12,6 +12,7 @@
 |---|---|
 | **Kimlik ve yetki** | JWT access token + rotasyonlu refresh token, BCrypt parola, 7 rol, izin (PermissionCode) bazlı API yetkilendirme, site/villa kapsam kontrolü, login log, hesap kilitleme |
 | **Site genel görünüm** | Kuş bakışı yerleşim planı: 7 şerli sıra evler, tıklanabilir evler (numara + malik + bakiye), numara/malik arama, sürükle-bırak sıra düzeni, şematik + uydu görünümü, villa numarası eşleştirme |
+| **Kullanıcı / rol / yetki** | Kullanıcı oluşturma-düzenleme, parola sıfırlama, site bazlı rol atama; rol kartlarında üyeler, gruplanmış yetki editörü, özel rol oluşturma/silme; menü ve paneller izinlere göre filtrelenir |
 | **Çoklu site / marka** | Site bazlı logo, kapak görseli, ana/vurgu rengi, slogan, giriş başlığı/açıklaması, destek bilgileri; girişte site seçici, `?site=CODE` ve alt alan adı desteği; e-posta site bazında benzersiz |
 | **Günün nabzı** | TCMB döviz kurları, Open-Meteo 5 günlük hava durumu (site koordinatına göre), RSS güncel haberler; bellek içi cache ve hata durumunda örnek veri |
 | **Site / villa** | Site, blok, villa, 251 villa seed, villa kartı + sekmeler (genel, malikler, kiracılar, cari ekstre, borçlar, araçlar), filtre/sayfalama/sıralama |
@@ -143,7 +144,7 @@ Kök: `/api/v1` · Kimlik: `Authorization: Bearer {token}` · Hatalar: RFC 9457 
 | Duyuru | `GET/POST /announcements`, `GET /announcements/portal`, `POST /announcements/{id}/read` |
 | Rapor | `GET /reports/debtors` (+`/export`), `/collections`, `/income-expense`, `/budget-comparison` |
 | Doküman | `GET/POST /documents`, `POST /documents/folders`, `GET /documents/{id}/download` |
-| Ayar | `GET/PUT /settings/site`, `/settings/blocks`, `/settings/users`, `/settings/roles` |
+| Ayar | `GET/PUT /settings/site`, `/settings/blocks`, `GET /settings/users`, `GET /settings/permissions`, `POST/PUT/DELETE /settings/roles`, `POST /settings/roles/{id}/users` |
 
 Tam şema: **Swagger UI** (`/swagger`).
 
@@ -245,7 +246,36 @@ Giriş ekranında birden fazla aktif site varsa **site seçici** görünür. Se�
 
 > Sonraki adım: SuperAdmin için site oluşturma sihirbazı ve site değiştirici (provisioning).
 
-## 12. GitHub Deposu
+## 12. Kullanıcı, Rol ve Yetki Yönetimi
+
+### Kullanıcılar (`Ayarlar → Kullanıcılar`)
+- Site kapsamlı listeleme; ad, e-posta, kullanıcı adı, roller, bağlı villa, son giriş ve durum.
+- **Yeni Kullanıcı** / düzenleme / pasife alma; düzenlemede opsiyonel parola sıfırlama.
+- Rol seçimi kullanıcının göreceği menü ve panelleri belirler; roller çoklu seçilebilir.
+- Kullanıcı adı ve e-posta site bazında benzersizdir.
+
+### Roller ve Yetkiler (`Ayarlar → Roller ve Yetkiler`)
+- Her rol kartında **üyeler**, yetki sayısı ve ilk yetkiler görünür.
+- **Yetkiler**: gruplanmış izin listesi (Genel, Site, Sakinler, Finans, Operasyon, İletişim, Raporlama, Yönetim) ve grup bazlı tümünü seç.
+- **Kullanıcılar**: role atanacak site kullanıcılarını tek ekrandan işaretleme.
+- **Yeni Rol**: özel rol oluşturma; özel roller site kapsamlıdır (başka sitede görünmez).
+- Sistem rolleri varsayılan şablonlardır; yalnızca **SuperAdmin** yetkilerini değiştirebilir.
+- Yetki değişikliği oturumu yeniler (refresh token rotasyonu); menü anında güncellenir.
+
+### Yetki güvenlik kuralları
+- `permission` bazlı API doğrulaması; menü gizleme tek başına yeterli değildir.
+- Kullanıcı yalnızca kendi sitesindeki kullanıcıları/rolleri görür.
+- SiteManager, sahip olmadığı yetkileri içeren rolü atayamaz veya yetki ekleyemez (privilege escalation engeli).
+- SuperAdmin / SitePresident rolleri yalnızca SuperAdmin tarafından atanır.
+- Sistemde en az bir aktif SuperAdmin kalması zorunludur.
+
+### Konum seçimi (`Ayarlar → Site Bilgileri`)
+- **81 il / 973 ilçe** combo kutusu; il seçimi koordinatları otomatik doldurur.
+- İlçe seçiminde OpenStreetMap/Nominatim ile koordinat hassaslaştırılır.
+- **Haritadan Seç**: Leaflet + OpenStreetMap üzerinde tıklayarak konum; enlem/boylam forma yazılır.
+- Kaydedilen koordinat hava durumu entegrasyonunda kullanılır.
+
+## 13. GitHub Deposu
 
 Proje `https://github.com/selahattingurer/VillaSite360` için hazırlandı. Yerel repo oluşturuldu, `.gitignore` eklendi ve ilk commit atıldı.
 
@@ -257,7 +287,7 @@ git push -u origin main       # GitHub kimlik doğrulaması gerekir
 
 Kimlik doğrulama ve ayrıntılı adımlar: [`docs/GITHUB.md`](docs/GITHUB.md) (GitHub Desktop, PAT veya SSH).
 
-## 13. Bilinen Sınırlar / Sonraki Adımlar
+## 14. Bilinen Sınırlar / Sonraki Adımlar
 
 - Online ödeme, SMS/WhatsApp/e-posta gönderimi ve muhasebe fişi entegrasyonu kapsam dışı (altyapı ayrık).
 - Dosya depolama yerel; `IFileStorage` implementasyonu ile S3/Azure Blob'a geçilebilir.
@@ -266,6 +296,6 @@ Kimlik doğrulama ve ayrıntılı adımlar: [`docs/GITHUB.md`](docs/GITHUB.md) (
 - EF migration yerine `EnsureCreated` kullanılıyor; üretim öncesi migration'a geçiş önerilir.
 - Dashboard sorguları 251 villa ölçeği için optimize; büyük veride read model/cache eklenmeli.
 
-## 14. Lisans
+## 15. Lisans
 
 Dahili proje / demo amaçlıdır.

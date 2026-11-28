@@ -76,14 +76,14 @@ public static class PermissionCatalog
             DashboardView, VillasRead, VillasWrite, OwnersRead, OwnersWrite, TenantsRead, TenantsWrite,
             AccountsRead, DuesRead, DuesWrite, CollectionsRead, CollectionsWrite, FinanceRead,
             EmployeesRead, AssetsRead, TicketsRead, TicketsWrite, AnnouncementsRead, AnnouncementsWrite,
-            DocumentsRead, DocumentsWrite, ReportsView, SettingsManage, AuditView, SiteAdmin
+            DocumentsRead, DocumentsWrite, ReportsView, SettingsManage, UsersManage, AuditView, SiteAdmin
         },
         ["SiteManager"] = new[]
         {
             DashboardView, VillasRead, VillasWrite, OwnersRead, OwnersWrite, TenantsRead, TenantsWrite,
             AccountsRead, DuesRead, CollectionsRead, FinanceRead, EmployeesRead, EmployeesWrite,
             AssetsRead, AssetsWrite, TicketsRead, TicketsWrite, AnnouncementsRead, AnnouncementsWrite,
-            DocumentsRead, DocumentsWrite, ReportsView, SettingsManage
+            DocumentsRead, DocumentsWrite, ReportsView, SettingsManage, UsersManage
         },
         ["Accounting"] = new[]
         {

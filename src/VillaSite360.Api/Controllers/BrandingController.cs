@@ -1,4 +1,5 @@
 using VillaSite360.Api.Auth;
+using VillaSite360.Application.Features.Integrations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VillaSite360.Application.Features.Branding;
@@ -22,6 +23,12 @@ public class PublicBrandingController : ControllerBase
     [HttpGet("sites")]
     public async Task<IReadOnlyList<PublicSiteSummaryDto>> Sites(CancellationToken ct)
         => await _service.GetPublicSitesAsync(ct);
+
+    /// <summary>İl/ilçe veya adres araması ile koordinat bulma (giriş öncesi).</summary>
+    [HttpGet("geocode")]
+    public async Task<GeoLookupDto?> Geocode([FromQuery] string query,
+        [FromServices] VillaSite360.Application.Features.Integrations.IExternalDataService external, CancellationToken ct)
+        => await external.GeocodeQueryAsync(query, ct);
 
     /// <summary>Site logosu veya kapak görseli (giriş öncesi erişilebilir).</summary>
     [HttpGet("site-branding/{siteId:long}/{kind}")]

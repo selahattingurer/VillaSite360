@@ -287,7 +287,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             e.HasIndex(x => new { x.SiteId, x.UserName }).IsUnique();
             e.HasOne(x => x.Site).WithMany().HasForeignKey(x => x.SiteId).OnDelete(DeleteBehavior.Restrict);
         });
-        modelBuilder.Entity<Role>(e => e.HasIndex(x => x.RoleName).IsUnique());
+        modelBuilder.Entity<Role>(e =>
+        {
+            e.HasIndex(x => new { x.SiteId, x.RoleName });
+        });
         modelBuilder.Entity<Permission>(e => e.HasIndex(x => x.Code).IsUnique());
         modelBuilder.Entity<UserRole>(e =>
         {

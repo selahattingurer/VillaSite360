@@ -27,6 +27,7 @@ public class User : BaseEntity, ISiteScoped
 public class Role : BaseEntity
 {
     public long RoleId { get; set; }
+    public long? SiteId { get; set; }
     public string RoleName { get; set; } = string.Empty;
     public string? Description { get; set; }
     public bool IsSystem { get; set; }

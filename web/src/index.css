@@ -943,3 +943,57 @@ body {
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
+
+/* ---------- Harita konum seçici ---------- */
+.map-picker-marker {
+  background: transparent;
+  border: 0;
+}
+
+.map-picker-pin {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 2px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--brand-primary, #0f766e);
+  border: 3px solid #ffffff;
+  transform: rotate(-45deg);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35);
+}
+
+.leaflet-container {
+  font-family: inherit;
+  background: #eef4ec;
+}
+
+/* ---------- Rol / yetki editörü ---------- */
+.permission-group {
+  border: 1px solid #edf3f2;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: #fbfdfc;
+}
+
+.permission-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  font-size: 12.5px;
+}
+
+.role-user-row {
+  padding: 8px 6px;
+  border-bottom: 1px solid #f1f5f4;
+}
+
+.role-user-row:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .permission-grid {
+    grid-template-columns: 1fr;
+  }
+}

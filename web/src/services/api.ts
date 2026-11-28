@@ -188,6 +188,8 @@ export const publicApi = {
   branding: (code?: string) =>
     unwrap<import('../types').SiteBranding>(api.get('/api/v1/public/site-branding', { params: { code } })),
   sites: () => unwrap<import('../types').PublicSiteSummary[]>(api.get('/api/v1/public/sites')),
+  geocode: (query: string) =>
+    unwrap<import('../types').GeoLookup | null>(api.get('/api/v1/public/geocode', { params: { query } })),
 };
 
 export const brandingApi = {
@@ -222,6 +224,12 @@ export const settingsApi = {
   updateUser: (id: number, data: Record<string, unknown>) => unwrap<AppUser>(api.put(`/api/v1/settings/users/${id}`, data)),
   deleteUser: (id: number) => api.delete(`/api/v1/settings/users/${id}`),
   roles: () => unwrap<RoleInfo[]>(api.get('/api/v1/settings/roles')),
+  permissions: () => unwrap<import('../types').PermissionInfo[]>(api.get('/api/v1/settings/permissions')),
+  createRole: (data: Record<string, unknown>) => unwrap<RoleInfo>(api.post('/api/v1/settings/roles', data)),
+  updateRole: (id: number, data: Record<string, unknown>) => unwrap<RoleInfo>(api.put(`/api/v1/settings/roles/${id}`, data)),
+  deleteRole: (id: number) => api.delete(`/api/v1/settings/roles/${id}`),
+  setRoleUsers: (id: number, userIds: number[]) =>
+    unwrap<RoleInfo>(api.post(`/api/v1/settings/roles/${id}/users`, { userIds })),
   changePassword: (data: Record<string, unknown>) => api.post('/api/v1/settings/change-password', data),
 };
 

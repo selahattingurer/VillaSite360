@@ -27,6 +27,9 @@ Doküman §14.2'deki MVP senaryolarının bu sürümdeki karşılığı.
 | UAT-20 | Site konumu | Ayarlar'da enlem/boylam değişince hava durumu o konuma göre gelir | ✅ | Ayarlar → Site Bilgileri |
 | UAT-21 | Site bazlı giriş | MARMARA seçilince mavi tema ve Marmara metinleri; VS360 hesabı 401 | ✅ | Giriş → site seçici |
 | UAT-22 | Parametrik marka | Logo/kapak yükleme, renk ve metin değişimi anında giriş ekranına yansır | ✅ | Ayarlar → Marka / Giriş Ekranı |
+| UAT-23 | Kullanıcı yönetimi | Kullanıcı oluşturma, rol atama, parola sıfırlama ve pasife alma | ✅ | Ayarlar → Kullanıcılar |
+| UAT-24 | Rol/yetki yönetimi | Rol üyeleri görünür; yetkiler gruplu düzenlenir; özel rol site kapsamlı | ✅ | Ayarlar → Roller ve Yetkiler |
+| UAT-25 | Konum seçimi | İl/ilçe combo, geocode ve haritadan tıklama koordinatı günceller | ✅ | Ayarlar → Site Bilgileri → Haritadan Seç |
 
 ## Ek kontroller
 

@@ -108,6 +108,15 @@ Sadece fark kadar hareket yazılır; tekrar çalıştırma mükerrer üretmez.
 - `User` e-posta/kullanıcı adı benzersizliği `(SiteId, Email)` ve `(SiteId, UserName)` olarak site bazına indirildi; login `siteCode` ile filtrelenir.
 - Frontend `ThemeProvider` public markayı çeker, Ant Design token'larını ve sidebar kimliğini dinamik uygular.
 
+## 4.3 Rol, Yetki ve Konum
+
+- `Role.SiteId` null ise sistem rolü (paylaşılan şablon), dolu ise siteye özel rol.
+- `RolePermission` üzerinden izin seti; menü görünürlüğü aynı `permission` kodlarıyla filtrelenir.
+- Rol atama/yetki düzenleme `users.manage`; sistem rolleri yalnızca SuperAdmin tarafından düzenlenir.
+- Yetki yükseltme koruması: aktör sahip olmadığı izinleri role ekleyemez veya rolü atayamaz.
+- İl/ilçe listesi `web/src/data/turkey.ts` (81 il, 973 ilçe); harita `react-leaflet` + OSM.
+- Adres → koordinat: `GET /api/v1/public/geocode?query=` (Nominatim, 7 gün cache).
+
 ## 5. Hata Standardı
 
 ```json

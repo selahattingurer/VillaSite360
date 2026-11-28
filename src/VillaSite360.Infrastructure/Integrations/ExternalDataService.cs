@@ -132,6 +132,42 @@ public sealed class ExternalDataService : IExternalDataService
     private static decimal? ParseDecimal(string? value)
         => decimal.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var result) ? result : null;
 
+    // ---------------- ADRES -> KOORDİNAT (Nominatim) ----------------
+    public async Task<GeoLookupDto?> GeocodeQueryAsync(string query, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return null;
+        var normalized = query.Trim();
+        var key = $"integrations:geocode:{normalized.ToLowerInvariant()}";
+        if (_cache.TryGetValue(key, out GeoLookupDto? cached) && cached is not null) return cached;
+
+        try
+        {
+            var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=tr&q="
+                      + Uri.EscapeDataString(normalized);
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.UserAgent.ParseAdd("VillaSite360/1.0 (info@villasite360.local)");
+            using var response = await Client.SendAsync(request, ct);
+            response.EnsureSuccessStatusCode();
+            var json = await response.Content.ReadAsStringAsync(ct);
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array || doc.RootElement.GetArrayLength() == 0) return null;
+            var first = doc.RootElement[0];
+            if (!first.TryGetProperty("lat", out var latEl) || !first.TryGetProperty("lon", out var lonEl)) return null;
+            var lat = double.Parse(latEl.GetString() ?? "0", CultureInfo.InvariantCulture);
+            var lon = double.Parse(lonEl.GetString() ?? "0", CultureInfo.InvariantCulture);
+            var display = first.TryGetProperty("display_name", out var displayEl) ? displayEl.GetString() : null;
+            var name = first.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : null;
+            var result = new GeoLookupDto(lat, lon, name, display);
+            _cache.Set(key, result, TimeSpan.FromDays(7));
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Adres geocode edilemedi: {Query}", normalized);
+            return null;
+        }
+    }
+
     // ---------------- HAVA DURUMU (Open-Meteo) ----------------
     private async Task<WeatherSnapshotDto> GetWeatherAsync(Site? site, long siteId, CancellationToken ct)
     {

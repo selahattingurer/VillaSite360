@@ -193,6 +193,34 @@ public class SettingsController : ControllerBase
     [HasPermission(PermissionCatalog.UsersManage)]
     public async Task<IReadOnlyList<RoleDto>> Roles(CancellationToken ct) => await _service.GetRolesAsync(ct);
 
+    [HttpGet("permissions")]
+    [HasPermission(PermissionCatalog.UsersManage)]
+    public async Task<IReadOnlyList<PermissionInfoDto>> Permissions(CancellationToken ct)
+        => await _service.GetPermissionsAsync(ct);
+
+    [HttpPost("roles")]
+    [HasPermission(PermissionCatalog.UsersManage)]
+    public async Task<RoleDto> CreateRole([FromBody] UpsertRoleRequest request, CancellationToken ct)
+        => await _service.CreateRoleAsync(request, ct);
+
+    [HttpPut("roles/{id:long}")]
+    [HasPermission(PermissionCatalog.UsersManage)]
+    public async Task<RoleDto> UpdateRole(long id, [FromBody] UpsertRoleRequest request, CancellationToken ct)
+        => await _service.UpdateRoleAsync(id, request, ct);
+
+    [HttpDelete("roles/{id:long}")]
+    [HasPermission(PermissionCatalog.UsersManage)]
+    public async Task<IActionResult> DeleteRole(long id, CancellationToken ct)
+    {
+        await _service.DeleteRoleAsync(id, ct);
+        return NoContent();
+    }
+
+    [HttpPost("roles/{id:long}/users")]
+    [HasPermission(PermissionCatalog.UsersManage)]
+    public async Task<RoleDto> SetRoleUsers(long id, [FromBody] AssignRoleUsersRequest request, CancellationToken ct)
+        => await _service.SetRoleUsersAsync(id, request, ct);
+
     [HttpPost("change-password")]
     [Microsoft.AspNetCore.Authorization.Authorize]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken ct)

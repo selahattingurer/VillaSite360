@@ -52,6 +52,8 @@ for path in \
   /api/v1/reports/debtors?page=1\&pageSize=5 \
   /api/v1/reports/income-expense \
   /api/v1/settings/roles \
+  /api/v1/settings/users \
+  /api/v1/settings/permissions \
   /health/ready
 do
   check "$path"
