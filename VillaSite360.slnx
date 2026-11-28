@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VillaSite360.Api/VillaSite360.Api.csproj" />
+    <Project Path="src/VillaSite360.Application/VillaSite360.Application.csproj" />
+    <Project Path="src/VillaSite360.Domain/VillaSite360.Domain.csproj" />
+    <Project Path="src/VillaSite360.Infrastructure/VillaSite360.Infrastructure.csproj" />
+  </Folder>
+</Solution>

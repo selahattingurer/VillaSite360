@@ -1,0 +1,36 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Database / runtime
+*.db
+*.db-shm
+*.db-wal
+src/VillaSite360.Api/Storage/
+
+# Node / frontend
+node_modules/
+web/dist/
+web/.vite/
+*.local
+
+# Logs / temp
+*.log
+*.tmp
+
+# Secrets / local overrides
+.env
+.env.*
+appsettings.Production.json
+appsettings.*.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/

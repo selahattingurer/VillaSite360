@@ -1,0 +1,34 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__Provider: Sqlite
+      ConnectionStrings__Default: "Data Source=/data/villasite360.db"
+      Jwt__Key: "${JWT_KEY:?JWT_KEY ortam degiskeni 32+ karakter olmalidir}"
+      Cors__Origins__0: "http://localhost:8081"
+    volumes:
+      - api-data:/data
+      - api-storage:/app/Storage
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    depends_on:
+      - api
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+
+volumes:
+  api-data:
+  api-storage:
