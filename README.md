@@ -200,7 +200,7 @@ Dashboard üzerindeki **Günün Nabzı** alanı üç anahtarsız (API key gerekt
 - Yanıtlar `IMemoryCache` ile cache'lenir (varsayılan 15 dk; haber 10 dk, hava 20 dk).
 - Servis erişilemezse **örnek veri** döner (`isLive=false`), dashboard bozulmaz; frontend "Örnek" etiketi gösterir.
 - `force=true` (arayüzdeki **Yenile**) cache'i atlar.
-- Konum: **Ayarlar → Site Bilgileri → Enlem/Boylam**. Boşsa il/ilçe üzerinden Open-Meteo geocoding kullanılır.
+- Konum: **Ayarlar → Site Bilgileri** içindeki il/ilçe combo, harita seçici veya enlem/boylam. Koordinatlar kaydedildiğinde hava durumu cache'i temizlenir; dashboard'daki sıcaklık/5 günlük tahmin anında yeni konuma göre gelir. Koordinat yoksa il/ilçe üzerinden Open-Meteo geocoding kullanılır.
 
 ### Yapılandırma (`appsettings.json`)
 ```json

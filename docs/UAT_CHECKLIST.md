@@ -31,6 +31,7 @@ Doküman §14.2'deki MVP senaryolarının bu sürümdeki karşılığı.
 | UAT-24 | Rol/yetki yönetimi | Rol üyeleri görünür; yetkiler gruplu düzenlenir; özel rol site kapsamlı | ✅ | Ayarlar → Roller ve Yetkiler |
 | UAT-25 | Konum seçimi | İl/ilçe combo, geocode ve haritadan tıklama koordinatı günceller | ✅ | Ayarlar → Site Bilgileri → Haritadan Seç |
 | UAT-26 | Talep durum özeti | Açık + Atandı + İşlemde + Tamamlandı + İptal = Toplam | ✅ | Talepler → üst kartlar (3+2+3+3+1=12) |
+| UAT-27 | Hava durumu konumu | Site ili/ilçesi veya koordinatı değişince dashboard hava durumu yeni konuma göre gelir | ✅ | Ayarlar → Site Bilgileri → Kaydet → Dashboard |
 
 ## Ek kontroller
 

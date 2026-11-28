@@ -148,6 +148,7 @@ export default function SettingsPage() {
       queryClient.invalidateQueries({ queryKey: ['settings-blocks'] });
       queryClient.invalidateQueries({ queryKey: ['public-branding'] });
       queryClient.invalidateQueries({ queryKey: ['public-sites'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-pulse'] });
     },
     onError: (error) => messageApi.error(getErrorMessage(error)),
   });

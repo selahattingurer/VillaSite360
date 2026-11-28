@@ -24,4 +24,5 @@ public interface IExternalDataService
 {
     Task<DashboardPulseDto> GetDashboardPulseAsync(long? siteId, bool force, CancellationToken ct = default);
     Task<GeoLookupDto?> GeocodeQueryAsync(string query, CancellationToken ct = default);
+    void InvalidateWeatherCache(long siteId);
 }

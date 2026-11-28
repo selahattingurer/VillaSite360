@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VillaSite360.Application.Common;
 using VillaSite360.Application.Features.Auth;
+using VillaSite360.Application.Features.Integrations;
 using VillaSite360.Domain.Entities;
 
 namespace VillaSite360.Application.Features.Settings;
@@ -54,9 +55,12 @@ public class SettingsService : ISettingsService
     private readonly IApplicationDbContext _db;
     private readonly ICurrentUser _user;
     private readonly IPasswordHasher _hasher;
+    private readonly IExternalDataService _externalData;
 
-    public SettingsService(IApplicationDbContext db, ICurrentUser user, IPasswordHasher hasher)
-    { _db = db; _user = user; _hasher = hasher; }
+    public SettingsService(IApplicationDbContext db, ICurrentUser user, IPasswordHasher hasher, IExternalDataService externalData)
+    {
+        _db = db; _user = user; _hasher = hasher; _externalData = externalData;
+    }
 
     public async Task<SiteDto> GetSiteAsync(long? siteId, CancellationToken ct = default)
     {
@@ -73,6 +77,10 @@ public class SettingsService : ISettingsService
     {
         var resolved = Scope.SiteId(null, _user);
         var s = await _db.Sites.FirstOrDefaultAsync(x => x.SiteId == resolved, ct) ?? throw AppException.NotFound("Site bulunamadı.");
+        var previousCity = s.City;
+        var previousDistrict = s.District;
+        var previousLatitude = s.Latitude;
+        var previousLongitude = s.Longitude;
         s.Name = r.Name.Trim();
         s.Address = r.Address;
         s.City = r.City;
@@ -83,9 +91,12 @@ public class SettingsService : ISettingsService
         s.Email = r.Email;
         s.ManagerName = r.ManagerName;
         s.Status = r.IsActive ? Domain.Enums.SiteStatus.Active : Domain.Enums.SiteStatus.Passive;
+        var locationChanged = previousCity != r.City || previousDistrict != r.District ||
+                              previousLatitude != r.Latitude || previousLongitude != r.Longitude;
         s.UpdatedDate = DateTime.UtcNow;
         s.UpdatedUserId = _user.UserId;
         await _db.SaveChangesAsync(ct);
+        if (locationChanged) _externalData.InvalidateWeatherCache(resolved);
         return await GetSiteAsync(resolved, ct);
     }
 

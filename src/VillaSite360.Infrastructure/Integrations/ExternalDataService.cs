@@ -52,6 +52,10 @@ public sealed class ExternalDataService : IExternalDataService
     private TimeSpan CacheTtl => TimeSpan.FromMinutes(_config.GetValue<int?>("Integrations:CacheMinutes") ?? 15);
     private HttpClient Client => _httpFactory.CreateClient(ClientName);
 
+    private static string WeatherCacheKey(long siteId) => $"integrations:weather:{siteId}";
+
+    public void InvalidateWeatherCache(long siteId) => _cache.Remove(WeatherCacheKey(siteId));
+
     public async Task<DashboardPulseDto> GetDashboardPulseAsync(long? siteId, bool force, CancellationToken ct = default)
     {
         var resolvedSiteId = Scope.SiteId(siteId, _user);
@@ -61,7 +65,7 @@ public sealed class ExternalDataService : IExternalDataService
         {
             _cache.Remove("integrations:currency");
             _cache.Remove("integrations:news");
-            _cache.Remove($"integrations:weather:{resolvedSiteId}");
+            _cache.Remove(WeatherCacheKey(resolvedSiteId));
         }
 
         var currencyTask = GetCurrencyAsync(ct);
@@ -171,7 +175,7 @@ public sealed class ExternalDataService : IExternalDataService
     // ---------------- HAVA DURUMU (Open-Meteo) ----------------
     private async Task<WeatherSnapshotDto> GetWeatherAsync(Site? site, long siteId, CancellationToken ct)
     {
-        var key = $"integrations:weather:{siteId}";
+        var key = WeatherCacheKey(siteId);
         if (_cache.TryGetValue(key, out WeatherSnapshotDto? cached) && cached is not null) return cached;
 
         try
